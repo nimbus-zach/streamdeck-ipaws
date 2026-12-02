@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>IPAWS Alerts</title>
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="States">
+			<sdpi-textfield setting="states" placeholder="All states (e.g. OK, TX)"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Weather">
+			<sdpi-checkbox setting="includeNws" label="Include National Weather Service alerts"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item label="Flash for">
+			<sdpi-textfield setting="flashSeconds" placeholder="30 seconds (0 turns flashing off)" pattern="[0-9]*"></sdpi-textfield>
+		</sdpi-item>
+	</body>
+</html>

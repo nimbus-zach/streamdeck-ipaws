@@ -1,0 +1,106 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"Name": "IPAWS Alerts",
+	"Version": "1.8.0.0",
+	"Author": "alertdeck",
+	"Description": "Shows how many IPAWS public alerts are active, flashes the event code and state when a new one is issued, and turns a Stream Deck XL into a US map with live radar and alert locations.",
+	"Category": "IPAWS Alerts",
+	"CategoryIcon": "imgs/category",
+	"Icon": "imgs/plugin",
+	"CodePath": "bin/plugin.js",
+	"UUID": "com.alertdeck.ipaws",
+	"SDKVersion": 2,
+	"Software": {
+		"MinimumVersion": "6.6"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		},
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		}
+	],
+	"Nodejs": {
+		"Version": "20",
+		"Debug": "disabled"
+	},
+	"Actions": [
+		{
+			"Name": "Active Alert Count",
+			"UUID": "com.alertdeck.ipaws.count",
+			"Icon": "imgs/action-count",
+			"Tooltip": "Number of active IPAWS alerts. Flashes the event code and state when a new alert is issued. Press to open the alerts.",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Latest Alert",
+			"UUID": "com.alertdeck.ipaws.latest",
+			"Icon": "imgs/action-latest",
+			"Tooltip": "Event code, state and age of the most recent active IPAWS alert. Press to open the alerts.",
+			"PropertyInspectorPath": "ui/settings.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Map Tile",
+			"UUID": "com.alertdeck.ipaws.maptile",
+			"Icon": "imgs/action-map",
+			"Tooltip": "One key of the US radar and alert map. Fill a whole page with these; each key draws its own piece.",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/key-map",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Test Alert",
+			"UUID": "com.alertdeck.ipaws.test",
+			"Icon": "imgs/action-test",
+			"Tooltip": "Issues a simulated alert so you can check the count, flash and map. Each press steps to the next colour. Simulated alerts expire after two minutes.",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/key",
+					"ShowTitle": false
+				}
+			]
+		}
+	],
+	"Profiles": [
+		{
+			"Name": "profiles/IPAWS Map XL",
+			"DeviceType": 2,
+			"Readonly": true,
+			"DontAutoSwitchWhenInstalled": true
+		}
+	]
+}

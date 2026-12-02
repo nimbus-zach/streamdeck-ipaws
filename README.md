@@ -1,0 +1,85 @@
+# IPAWS Alerts for Stream Deck
+
+A Stream Deck plugin that watches FEMA's public IPAWS feed and shows the emergency alerts that are active right now: tornado warnings, evacuation orders, AMBER alerts and everything else sent through the Integrated Public Alert and Warning System.
+
+![The map page on a Stream Deck XL](map-preview.png)
+
+> **This is a monitor, not an alerting system.** It can be late, wrong or offline. Do not rely on it for your safety. Official alerts reach you through your phone, radio, television and local officials.
+
+## What it does
+
+| Key | What it shows |
+| --- | --- |
+| **Active Alert Count** | How many alerts are active, for the whole country or the states you pick. Flashes the event code and state when a new alert is issued. |
+| **Latest Alert** | The event code, state and age of the most recent alert. |
+| **Map Tile** | One piece of a US map with live radar and alert locations. A bundled page fills a Stream Deck XL (8 × 4) with these. |
+| **Test Alert** | Issues a simulated alert so you can see the count, flash and map working. Simulated alerts expire after two minutes and are marked as not real. |
+
+Pressing a count or latest key opens a details page in your browser with:
+
+- the full message, sender, timing and affected area for every active alert
+- an interactive map of the alert area with smoothed radar
+- an estimate of the people living in the area (2020 Census)
+- previews of how the alert reads as a Wireless Emergency Alert, on the Emergency Alert System and on NOAA Weather Radio, with the channels it was not sent on marked
+- a shareable alert graphic, and one-click PNG export of the phone previews and the graphic
+
+## Install
+
+1. Download `com.alertdeck.ipaws.streamDeckPlugin` from the [latest release](../../releases/latest).
+2. Double-click it. Stream Deck asks to install it.
+3. Drag the keys from the **IPAWS Alerts** category onto your deck.
+
+Needs Stream Deck 6.6 or later and an internet connection.
+
+| Platform | Status |
+| --- | --- |
+| Windows 10 and 11 | Tested |
+| macOS 12 and later | Untested. It should work; please open an issue with what you find. |
+
+Plugins installed from a file do not update themselves. Download the new file from the releases page to update.
+
+## Where the data comes from
+
+Everything is fetched straight from public sources. The plugin has no server of its own, needs no account and sends nothing about you anywhere.
+
+| Data | Source |
+| --- | --- |
+| Alerts | [FEMA IPAWS OPEN](https://www.fema.gov/emergency-managers/practitioners/integrated-public-alert-warning-system/technology-developers) public feed |
+| Radar | [NOAA MRMS](https://www.nssl.noaa.gov/projects/mrms/) composite reflectivity, from NOAA's public data on AWS |
+| Forecast zone outlines | [National Weather Service API](https://www.weather.gov/documentation/services-web-api) |
+| County and state outlines | US Census Bureau, via [us-atlas](https://github.com/topojson/us-atlas) |
+| Population | US Census Bureau, 2020 Census centers of population by tract |
+| Background map | [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright) |
+
+Good to know:
+
+- The radar picture on the details page covers the lower 48 states and is fixed at the moment you pressed the key.
+- A channel shown as available means the sender did not block it. It is not confirmation that a station aired the alert.
+- Population is the number of residents in the area, not the number of people who received the alert.
+- The time on the phone previews is the local time in the alert's area. States that keep two time zones are split along an approximate line.
+
+## Build it yourself
+
+Needs Node.js 20 or later.
+
+```
+npm install
+npm test
+npm run pack
+```
+
+`npm run pack` builds the plugin and writes `com.alertdeck.ipaws.streamDeckPlugin`.
+
+Two data files in the repository are generated and only need rebuilding when the source data changes: `node scripts/geodata.mjs` (state and county outlines) and `node scripts/popdata.mjs` (population).
+
+## Credits
+
+- [MapLibre GL JS](https://maplibre.org/) (BSD-3-Clause), loaded from unpkg when the details page opens
+- [Tomorrow](https://fonts.google.com/specimen/Tomorrow) typeface (SIL Open Font License)
+- [Elgato Stream Deck SDK](https://docs.elgato.com/streamdeck/sdk/introduction/getting-started/) (MIT), [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser) (MIT), [pngjs](https://github.com/pngjs/pngjs) (MIT)
+
+This project is not affiliated with or endorsed by FEMA, NOAA, the National Weather Service or Elgato.
+
+## Licence
+
+No licence has been chosen yet. Until one is added, all rights are reserved: you may read the source and use the released plugin, but not redistribute or reuse the code.

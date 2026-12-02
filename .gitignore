@@ -1,0 +1,10 @@
+node_modules/
+build/
+
+# Built by `npm run build` and `npm run pack`
+com.alertdeck.ipaws.sdPlugin/bin/
+*.streamDeckPlugin
+
+# Local previews and scratch scripts
+/details-preview*
+scripts/.*
