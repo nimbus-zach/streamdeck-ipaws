@@ -172,4 +172,7 @@ streamDeck.actions.registerAction(new LatestKey());
 streamDeck.actions.registerAction(new MapTile());
 streamDeck.actions.registerAction(new TestKey());
 streamDeck.actions.registerAction(new TickerDial());
+// Keeps the plugin working on Stream Deck versions before 7.1, which the SDK's newer settings
+// messages need. Nothing here reads settings back, so the older behaviour costs nothing.
+streamDeck.settings.useLegacySettingsBehavior = true;
 streamDeck.connect();

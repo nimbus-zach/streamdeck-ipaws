@@ -1,6 +1,5 @@
 import streamDeck, {
 	SingletonAction,
-	type KeyAction,
 	type KeyDownEvent,
 	type WillAppearEvent,
 	type WillDisappearEvent,
@@ -20,8 +19,11 @@ const LOOP_MINUTES = 60;
 const RADAR_REFRESH_MS = 4 * 60_000;
 const FLASH_MS = 30_000;
 
+/** A key action as the SDK hands it over when a tile appears. */
+type TileAction = Extract<WillAppearEvent["action"], { setImage: unknown }>;
+
 interface Tile {
-	action: KeyAction;
+	action: TileAction;
 	deviceId: string;
 	column: number;
 	row: number;

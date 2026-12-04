@@ -85,6 +85,7 @@ export class TestKey extends SingletonAction {
 	}
 
 	private show(action: WillAppearEvent["action"]): void {
+		if (!action.isKey()) return;
 		const sample = SAMPLES[this.next % SAMPLES.length]!;
 		const kind = alertKind(sample);
 		action.setImage(testKeyImage(sample.label, KIND_COLORS[kind])).catch((error) => logger.error(`setImage failed: ${error}`));

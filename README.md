@@ -26,19 +26,46 @@ Pressing a count or latest key opens a details page in your browser with:
 
 ## Install
 
-1. Download `com.alertdeck.ipaws.streamDeckPlugin` from the [latest release](https://github.com/nimbus-zach/streamdeck-ipaws/releases/latest).
-2. Double-click it. Stream Deck asks to install it.
-3. Drag the keys from the **IPAWS Alerts** category onto your deck.
+You need the Stream Deck app, version 6.6 or later, on Windows 10 or later or macOS 12 or later, and an internet connection. No account or API key is needed.
 
-Needs Stream Deck 6.6 or later and an internet connection.
+1. Open the [latest release](https://github.com/nimbus-zach/streamdeck-ipaws/releases/latest) and download `com.alertdeck.ipaws.streamDeckPlugin` from its **Assets** list.
+2. Double-click the downloaded file. Stream Deck opens and asks whether to install **IPAWS Alerts**. Choose **Install**.
+3. In the Stream Deck app, find the **IPAWS Alerts** category in the list of actions on the right. Use the search box if you have many plugins.
+
+### Add the keys
+
+Drag an action from the **IPAWS Alerts** category onto an empty key. Click the key to see its settings below the deck.
+
+- **Active Alert Count** and **Latest Alert**: leave **States** empty for the whole country, or enter two-letter codes separated by commas, such as `OK, TX`. Tick **Include National Weather Service alerts** to count those as well; they are left out unless you do. **Flash for** sets how long a key flashes when a new alert is issued (30 seconds unless you change it; 0 turns flashing off).
+- **Test Alert**: press it to issue a simulated alert and watch the other keys react. Nothing is sent anywhere; the alert exists only on your deck and expires after two minutes.
+
+A key showing a number means the plugin is working. `NO DATA` means the FEMA feed could not be reached for two minutes; the key recovers by itself.
+
+### Add the map page (Stream Deck XL)
+
+Installing the plugin adds a profile named **IPAWS Map XL**. Pick it from the profile list at the top of the Stream Deck app to turn all 32 keys into the map. To build your own layout instead, drag **Map Tile** onto every key of a page; each key draws its own piece.
+
+### Add the ticker (Stream Deck + and + XL)
+
+Drag **Alert Ticker** onto a dial. Put it on neighbouring dials with the same settings to join them into one ticker across the strip.
+
+### Update or remove
+
+Plugins installed from a file do not update themselves. To update, download the new file from the releases page and double-click it; your keys and settings are kept.
+
+To remove the plugin, open Stream Deck's preferences, go to **Plugins**, select **IPAWS Alerts** and choose **Remove**.
+
+### If something is not working
+
+- **The category does not appear:** quit Stream Deck fully (from its icon in the system tray or menu bar) and open it again.
+- **Keys stay on `NO DATA`:** check that the computer can reach `apps.fema.gov`. Some work networks block it.
+- **Anything else:** [open an issue](https://github.com/nimbus-zach/streamdeck-ipaws/issues) and attach the log files from the plugin's `logs` folder. On Windows that is `%APPDATA%\Elgato\StreamDeck\Plugins\com.alertdeck.ipaws.sdPlugin\logs`; on macOS, `~/Library/Application Support/com.elgato.StreamDeck/Plugins/com.alertdeck.ipaws.sdPlugin/logs`.
 
 | Platform | Status |
 | --- | --- |
 | Windows 10 and 11 | Tested |
 | macOS 12 and later | Untested. It should work; please open an issue with what you find. |
 | Stream Deck + touch strip (Alert Ticker) | Untested on the device. It was built and checked in a browser preview only; please open an issue with what you find. |
-
-Plugins installed from a file do not update themselves. Download the new file from the releases page to update.
 
 ## Where the data comes from
 
