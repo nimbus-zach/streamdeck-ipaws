@@ -84,4 +84,4 @@ This project is not affiliated with or endorsed by FEMA, NOAA, the National Weat
 
 ## Licence
 
-No licence has been chosen yet. Until one is added, all rights are reserved: you may read the source and use the released plugin, but not redistribute or reuse the code.
+[MIT](LICENSE). The bundled Tomorrow typeface is under the SIL Open Font License; its licence is in `com.alertdeck.ipaws.sdPlugin/fonts/LICENSE.txt`.

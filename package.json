@@ -9,7 +9,7 @@
     "pack": "npm run build && streamdeck pack com.alertdeck.ipaws.sdPlugin --force"
   },
   "author": "alertdeck",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@elgato/streamdeck": "^2.1.2",
