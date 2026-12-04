@@ -47,9 +47,9 @@ Installing the plugin adds a profile named **IPAWS Map XL**. Pick it from the pr
 
 ### Add a smaller map (any Stream Deck)
 
-Drag **Map Tile** onto one key for the whole country on that key, or onto a block of neighbouring keys to spread the map across them. Two keys side by side fit the country well. Press a tile to open the alerts shown on it.
+Drag **Map Tile** onto one key for the whole country on that key, or onto a block of neighbouring keys to spread the map across them. Tiles that do not touch are separate maps. Two keys side by side fit the country well. Press a tile to open the alerts shown on it.
 
-To zoom the map to your own area, click the tile and enter one or more states in **Zoom to**, such as `MI`. The map then fills the tile with those states, with their counties drawn in. Tick **Include National Weather Service alerts** to show those on it as well. Where several tiles sit together as one map, set this on the top-left tile. Radar covers the lower 48 states only.
+To zoom the map to your own area, click the tile and enter one or more states in **Zoom to**, such as `MI`. The map then fills the tile with those states, with their counties drawn in. Tick **Include National Weather Service alerts** to show those on it as well. Tiles that touch join into one map, so set this on any one tile of a block. Tiles set to different states stay separate maps even when they touch, so you can put Oklahoma and North Carolina side by side. Radar covers the lower 48 states only.
 
 ### Add the ticker (Stream Deck + and + XL)
 

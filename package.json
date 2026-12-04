@@ -1,6 +1,6 @@
 {
   "name": "streamdeck-ipaws",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "description": "Stream Deck plugin that shows active IPAWS public alerts",
   "scripts": {
     "build": "node scripts/build.mjs",

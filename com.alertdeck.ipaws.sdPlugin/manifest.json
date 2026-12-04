@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "IPAWS Alerts",
-	"Version": "1.9.2.0",
+	"Version": "1.9.3.0",
 	"Author": "alertdeck",
 	"URL": "https://github.com/nimbus-zach/streamdeck-ipaws",
 	"Description": "Shows how many IPAWS public alerts are active, flashes the event code and state when a new one is issued, and turns a Stream Deck XL into a US map with live radar and alert locations.",
