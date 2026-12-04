@@ -61,6 +61,8 @@ To remove the plugin, open Stream Deck's preferences, go to **Plugins**, select 
 - **Keys stay on `NO DATA`:** check that the computer can reach `apps.fema.gov`. Some work networks block it.
 - **Anything else:** [open an issue](https://github.com/nimbus-zach/streamdeck-ipaws/issues) and attach the log files from the plugin's `logs` folder. On Windows that is `%APPDATA%\Elgato\StreamDeck\Plugins\com.alertdeck.ipaws.sdPlugin\logs`; on macOS, `~/Library/Application Support/com.elgato.StreamDeck/Plugins/com.alertdeck.ipaws.sdPlugin/logs`.
 
+
+
 | Platform | Status |
 | --- | --- |
 | Windows 10 and 11 | Tested |
@@ -86,6 +88,7 @@ Good to know:
 - A channel shown as available means the sender did not block it. It is not confirmation that a station aired the alert.
 - Population is the number of residents in the area, not the number of people who received the alert.
 - The time on the phone previews is the local time in the alert's area. States that keep two time zones are split along an approximate line.
+- This has only been tested on StreamDeck XL (8x4).
 
 ## Build it yourself
 
