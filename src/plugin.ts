@@ -9,6 +9,7 @@ import streamDeck, {
 import { activeAlerts, alertKind, parseStates, stateLabel, type AlertFilter, type CapMessage } from "./cap.js";
 import { MapTile } from "./map-keys.js";
 import { TestKey } from "./test-key.js";
+import { TickerDial } from "./ticker-dial.js";
 import type { MonitorUpdate } from "./monitor.js";
 import { countImage, flashImage, latestImage, scopeLabel } from "./render.js";
 import { logger, MAP_PROFILE, mapView, monitor, openDetails } from "./shared.js";
@@ -170,4 +171,5 @@ streamDeck.actions.registerAction(new CountKey());
 streamDeck.actions.registerAction(new LatestKey());
 streamDeck.actions.registerAction(new MapTile());
 streamDeck.actions.registerAction(new TestKey());
+streamDeck.actions.registerAction(new TickerDial());
 streamDeck.connect();

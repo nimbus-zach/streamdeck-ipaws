@@ -7,4 +7,5 @@ com.alertdeck.ipaws.sdPlugin/bin/
 
 # Local previews and scratch scripts
 /details-preview*
+/ticker-preview*
 scripts/.*

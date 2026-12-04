@@ -45,8 +45,9 @@ async function refreshRadar(): Promise<void> {
 	if (Date.now() - radarMade < RADAR_FRESH_MS && existsSync(path)) return;
 	if (!radarJob) {
 		// Clear the last image first, so the page cannot pick up an old one while the new one is made.
-		await rm(path, { force: true });
-		radarJob = writeRadarScript(path)
+		// The job is recorded before anything is awaited, so two quick presses cannot both start one.
+		radarJob = rm(path, { force: true })
+			.then(() => writeRadarScript(path))
 			.then(() => void (radarMade = Date.now()))
 			.catch((error) => void logger.warn(`Could not make the radar image: ${error}`))
 			.finally(() => (radarJob = null));

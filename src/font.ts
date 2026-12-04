@@ -40,7 +40,16 @@ export function textWidth(value: string, weight: Weight, size: number): number {
 export function textPath(value: string, weight: Weight, size: number, cx: number, y: number): string {
 	const text = clean(value);
 	const f = font(weight);
-	return f.getPath(text, cx - f.getAdvanceWidth(text, size) / 2, y, size).toPathData(1);
+	// Written out here rather than with the font library's own toPathData, which turns some coordinates into "NaN".
+	const n = (value: number) => String(Math.round(value * 10) / 10);
+	let d = "";
+	for (const c of f.getPath(text, cx - f.getAdvanceWidth(text, size) / 2, y, size).commands) {
+		if (c.type === "M" || c.type === "L") d += `${c.type}${n(c.x)} ${n(c.y)}`;
+		else if (c.type === "Q") d += `Q${n(c.x1)} ${n(c.y1)} ${n(c.x)} ${n(c.y)}`;
+		else if (c.type === "C") d += `C${n(c.x1)} ${n(c.y1)} ${n(c.x2)} ${n(c.y2)} ${n(c.x)} ${n(c.y)}`;
+		else d += "Z";
+	}
+	return d;
 }
 
 /**

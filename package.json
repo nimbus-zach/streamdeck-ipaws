@@ -1,6 +1,6 @@
 {
-  "name": "ipaws-streamdeck",
-  "version": "1.8.0",
+  "name": "streamdeck-ipaws",
+  "version": "1.9.0",
   "description": "Stream Deck plugin that shows active IPAWS public alerts",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -8,7 +8,6 @@
     "typecheck": "tsc",
     "pack": "npm run build && streamdeck pack com.alertdeck.ipaws.sdPlugin --force"
   },
-  "keywords": [],
   "author": "alertdeck",
   "license": "UNLICENSED",
   "type": "module",
@@ -30,5 +29,12 @@
     "us-atlas": "^3.0.1",
     "vitest": "^5.1.1"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nimbus-zach/streamdeck-ipaws.git"
+  }
 }

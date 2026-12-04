@@ -13,6 +13,7 @@ A Stream Deck plugin that watches FEMA's public IPAWS feed and shows the emergen
 | **Active Alert Count** | How many alerts are active, for the whole country or the states you pick. Flashes the event code and state when a new alert is issued. |
 | **Latest Alert** | The event code, state and age of the most recent alert. |
 | **Map Tile** | One piece of a US map with live radar and alert locations. A bundled page fills a Stream Deck XL (8 × 4) with these. |
+| **Alert Ticker** | For the touch strip of a Stream Deck +. Scrolls the active alerts along the strip: code, event, area, the sender's short message and age. Put it on neighbouring dials to join them into one ticker. Turn a dial to move it, press to pause, touch an alert to open it. |
 | **Test Alert** | Issues a simulated alert so you can see the count, flash and map working. Simulated alerts expire after two minutes and are marked as not real. |
 
 Pressing a count or latest key opens a details page in your browser with:
@@ -25,7 +26,7 @@ Pressing a count or latest key opens a details page in your browser with:
 
 ## Install
 
-1. Download `com.alertdeck.ipaws.streamDeckPlugin` from the [latest release](../../releases/latest).
+1. Download `com.alertdeck.ipaws.streamDeckPlugin` from the [latest release](https://github.com/nimbus-zach/streamdeck-ipaws/releases/latest).
 2. Double-click it. Stream Deck asks to install it.
 3. Drag the keys from the **IPAWS Alerts** category onto your deck.
 
@@ -35,6 +36,7 @@ Needs Stream Deck 6.6 or later and an internet connection.
 | --- | --- |
 | Windows 10 and 11 | Tested |
 | macOS 12 and later | Untested. It should work; please open an issue with what you find. |
+| Stream Deck + touch strip (Alert Ticker) | Untested on the device. It was built and checked in a browser preview only; please open an issue with what you find. |
 
 Plugins installed from a file do not update themselves. Download the new file from the releases page to update.
 
@@ -60,7 +62,7 @@ Good to know:
 
 ## Build it yourself
 
-Needs Node.js 20 or later.
+Needs Node.js 22.12 or later to build and test. (The plugin itself runs on the Node.js 20 that Stream Deck provides.)
 
 ```
 npm install

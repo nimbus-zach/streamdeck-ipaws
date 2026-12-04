@@ -94,7 +94,7 @@ export class Monitor {
 	/** Adds a simulated alert and tells every key about it, as if it had just arrived in the feed. */
 	inject(message: CapMessage): void {
 		this.messages.set(message.id, message);
-		for (const listener of this.listeners) listener({ newAlerts: [message] });
+		this.notify({ newAlerts: [message] });
 	}
 
 	/** Adds a feed document to the log and returns the recently issued alerts not seen before. */
@@ -136,7 +136,18 @@ export class Monitor {
 		} finally {
 			this.polling = false;
 		}
-		for (const listener of this.listeners) listener({ newAlerts });
+		this.notify({ newAlerts });
+	}
+
+	/** Tells every listener. One listener failing must not stop the others, or take the plugin down. */
+	private notify(update: MonitorUpdate): void {
+		for (const listener of this.listeners) {
+			try {
+				listener(update);
+			} catch (error) {
+				this.log(`A listener failed: ${error}`);
+			}
+		}
 	}
 
 	/** True when the count on screen can no longer be trusted: no good answer for two minutes. */

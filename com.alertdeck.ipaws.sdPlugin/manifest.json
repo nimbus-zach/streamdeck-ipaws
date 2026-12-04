@@ -1,8 +1,9 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "IPAWS Alerts",
-	"Version": "1.8.0.0",
+	"Version": "1.9.0.0",
 	"Author": "alertdeck",
+	"URL": "https://github.com/nimbus-zach/streamdeck-ipaws",
 	"Description": "Shows how many IPAWS public alerts are active, flashes the event code and state when a new one is issued, and turns a Stream Deck XL into a US map with live radar and alert locations.",
 	"Category": "IPAWS Alerts",
 	"CategoryIcon": "imgs/category",
@@ -74,6 +75,31 @@
 			"States": [
 				{
 					"Image": "imgs/key-map",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Alert Ticker",
+			"UUID": "com.alertdeck.ipaws.ticker",
+			"Icon": "imgs/action-ticker",
+			"Tooltip": "Scrolls the active IPAWS alerts along the touch strip of a Stream Deck +. Put it on neighbouring dials to join them into one ticker.",
+			"PropertyInspectorPath": "ui/ticker.html",
+			"Controllers": [
+				"Encoder"
+			],
+			"Encoder": {
+				"layout": "layouts/ticker.json",
+				"TriggerDescription": {
+					"Rotate": "Move the ticker",
+					"Push": "Pause or resume",
+					"Touch": "Open the alert"
+				}
+			},
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/key",
 					"ShowTitle": false
 				}
 			]
