@@ -16,6 +16,7 @@ const R = 6378137;
 const OCEAN: Color = [9, 18, 30];
 const LAND: Color = [28, 42, 58];
 const BORDER: Color = [96, 118, 142];
+const COUNTY_LINE: Color = [50, 66, 84];
 /** The colour an alert is drawn in on the map, from its kind. */
 function colorOf(alert: CapMessage): Color {
 	const hex = KIND_COLORS[alertKind(alert)];
@@ -92,16 +93,31 @@ export class MapCanvas {
 	private scale: number;
 	private base: Uint8Array;
 
+	/** FIPS codes of the states the map is zoomed to; empty for the whole country. */
+	private readonly zoomed: string[];
+
+	/** `zoom` is the postal codes of the states to fill the map with; none shows the lower 48. */
 	constructor(
 		readonly columns: number,
 		readonly rows: number,
+		zoom: string[] = [],
 	) {
 		this.width = columns * TILE;
 		this.height = rows * TILE;
-		// Fit longitudes 125.5W-66.5W and latitudes 24.2N-49.8N, centred, whatever the grid's shape.
-		const cx = (mercX(-125.5) + mercX(-66.5)) / 2;
-		const cy = (mercY(24.2) + mercY(49.8)) / 2;
-		this.scale = Math.min(this.width / (mercX(-66.5) - mercX(-125.5)), this.height / (mercY(49.8) - mercY(24.2)));
+		this.zoomed = zoom.map((postal) => FIPS_BY_STATE[postal]).filter((fips): fips is string => !!fips && !!states[fips]);
+		// The lower 48 are longitudes 125.5W-66.5W and latitudes 24.2N-49.8N.
+		let [west, south, east, north] = [-125.5, 24.2, -66.5, 49.8];
+		// Points east of Greenwich are left out: Alaska's far islands would stretch the view round the world.
+		const points = this.zoomed.flatMap((fips) => states[fips]!.rings.flat()).filter(([lon]) => lon < 0);
+		if (points.length > 0) {
+			[west, east] = [Math.min(...points.map((p) => p[0])), Math.max(...points.map((p) => p[0]))];
+			[south, north] = [Math.min(...points.map((p) => p[1])), Math.max(...points.map((p) => p[1]))];
+		}
+		// Fit that area, centred, whatever the grid's shape, with a small margin round chosen states.
+		const margin = points.length > 0 ? 1.12 : 1;
+		const cx = (mercX(west) + mercX(east)) / 2;
+		const cy = (mercY(south) + mercY(north)) / 2;
+		this.scale = Math.min(this.width / (mercX(east) - mercX(west)), this.height / (mercY(north) - mercY(south))) / margin;
 		const hw = this.width / 2 / this.scale;
 		const hh = this.height / 2 / this.scale;
 		this.bbox = [cx - hw, cy - hh, cx + hw, cy + hh];
@@ -123,10 +139,16 @@ export class MapCanvas {
 	private drawBase(): Uint8Array {
 		const px = new Uint8Array(this.width * this.height * 4);
 		for (let i = 0; i < px.length; i += 4) px.set([...OCEAN, 255], i);
+		// The country view leaves out Alaska, Hawaii and the territories; a zoomed view draws whatever is in it.
 		const outlines = Object.entries(states)
-			.filter(([fips]) => !OFF_MAP.has(fips))
+			.filter(([fips]) => this.zoomed.length > 0 || !OFF_MAP.has(fips))
 			.flatMap(([, s]) => s.rings.map((ring) => ring.map((p) => this.project(p))));
 		for (const ring of outlines) this.fill(px, ring, LAND);
+		// Zoomed in, the chosen states' counties give the map something to place an alert by.
+		for (const county of Object.keys(geo.counties)) {
+			if (!this.zoomed.includes(county.slice(0, 2))) continue;
+			for (const ring of countyRings(county) ?? []) this.path(px, ring.map((p) => this.project(p)), COUNTY_LINE, 1, true);
+		}
 		for (const ring of outlines) this.path(px, ring, BORDER, 1, true);
 		return px;
 	}
@@ -275,6 +297,8 @@ export class MapCanvas {
 	 */
 	render(radar: Uint8Array | null, placements: Placement[]): string[] {
 		const px = new Uint8Array(this.base);
+		// A map on a single key has the whole country in 144 pixels, so its markers are drawn smaller.
+		const tiny = this.columns * this.rows === 1;
 		if (radar && radar.length === px.length) {
 			for (let i = 0; i < px.length; i += 4) {
 				const a = (radar[i + 3]! / 255) * 0.85;
@@ -284,17 +308,19 @@ export class MapCanvas {
 				px[i + 2] = px[i + 2]! + (radar[i + 2]! - px[i + 2]!) * a;
 			}
 		}
+		// Heavy rain can bury a zoomed-in state, so its outline is drawn again over the radar.
+		for (const fips of this.zoomed) for (const ring of states[fips]!.rings) this.path(px, ring.map((p) => this.project(p)), WHITE, 1, true);
 		for (const { alert } of placements) {
 			const { rings, dots } = this.shapes(alert);
 			const color = colorOf(alert);
 			for (const ring of rings) this.fill(px, ring, color, 0.4);
 			for (const ring of rings) this.path(px, ring, color, 2, true);
 			for (const dot of dots) {
-				this.disc(px, dot, 7, WHITE);
-				this.disc(px, dot, 5, color);
+				this.disc(px, dot, tiny ? 4 : 7, WHITE);
+				this.disc(px, dot, tiny ? 3 : 5, color);
 			}
 		}
-		for (const { alert, label } of placements) if (label) this.label(px, label, alert.eventCode, 26, colorOf(alert));
+		for (const { alert, label } of placements) if (label) this.label(px, label, alert.eventCode, tiny ? 15 : 26, colorOf(alert));
 
 		const tiles: string[] = [];
 		for (let row = 0; row < this.rows; row++) {

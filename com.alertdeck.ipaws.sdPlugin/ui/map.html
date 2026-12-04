@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>IPAWS Map</title>
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="Zoom to">
+			<sdpi-textfield setting="states" placeholder="Whole country (e.g. MI)"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Weather">
+			<sdpi-checkbox setting="includeNws" label="Include National Weather Service alerts"></sdpi-checkbox>
+		</sdpi-item>
+		<sdpi-item>
+			<p>Enter one or more states to fill the map with them. Where several tiles sit together as one map, set this on the top-left tile.</p>
+		</sdpi-item>
+	</body>
+</html>

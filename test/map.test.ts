@@ -75,3 +75,44 @@ test("radar loop picks frames spread over the hour, newest last", () => {
 	expect(pickFrames([], 6, 60)).toEqual([]);
 	expect(pickFrames([times[0]!], 6, 60)).toEqual([times[0]]);
 });
+
+test("a map of one or two keys still shows the whole country", () => {
+	for (const [columns, rows] of [[1, 1], [2, 1], [4, 2]] as const) {
+		const small = new MapCanvas(columns, rows);
+		const placed = small.place([one(same("040109"))]);
+		expect(small.render(null, placed)).toHaveLength(columns * rows);
+		expect(placed[0]!.label).not.toBeNull();
+		// Seattle and Miami are both on it.
+		for (const point of [[-122.3, 47.6], [-80.2, 25.8]] as const) {
+			const [x, y] = small.project([...point]);
+			expect(x).toBeGreaterThan(0);
+			expect(x).toBeLessThan(small.width);
+			expect(y).toBeGreaterThan(0);
+			expect(y).toBeLessThan(small.height);
+		}
+	}
+});
+
+test("a map zoomed to a state fills the keys with that state", () => {
+	const michigan = new MapCanvas(1, 1, ["MI"]);
+	const inside = (canvas: MapCanvas, point: [number, number]) => {
+		const [x, y] = canvas.project(point);
+		return x > 0 && x < canvas.width && y > 0 && y < canvas.height;
+	};
+	// Detroit and Marquette are on it; Oklahoma City is not.
+	expect(inside(michigan, [-83.05, 42.33])).toBe(true);
+	expect(inside(michigan, [-87.4, 46.55])).toBe(true);
+	expect(inside(michigan, [-97.5, 35.5])).toBe(false);
+	// Detroit is far further from Marquette on this map than on the country map of the same size.
+	const spread = (canvas: MapCanvas) => Math.abs(canvas.project([-83.05, 42.33])[0] - canvas.project([-87.4, 46.55])[0]);
+	expect(spread(michigan)).toBeGreaterThan(5 * spread(new MapCanvas(1, 1)));
+	// An alert elsewhere is off this map; one in Michigan is on it.
+	const placed = michigan.place([one(same("040109")), one(same("026163"))]);
+	expect(placed[0]!.label).toBeNull();
+	expect(placed[1]!.label).not.toBeNull();
+	// Alaska's islands across the date line do not stretch the view round the world.
+	const alaska = new MapCanvas(2, 1, ["AK"]);
+	expect(inside(alaska, [-149.9, 61.2])).toBe(true);
+	// A state code that does not exist falls back to the whole country.
+	expect(inside(new MapCanvas(1, 1, ["ZZ"]), [-97.5, 35.5])).toBe(true);
+});

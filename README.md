@@ -12,7 +12,7 @@ A Stream Deck plugin that watches FEMA's public IPAWS feed and shows the emergen
 | --- | --- |
 | **Active Alert Count** | How many alerts are active, for the whole country or the states you pick. Flashes the event code and state when a new alert is issued. |
 | **Latest Alert** | The event code, state and age of the most recent alert. |
-| **Map Tile** | One piece of a US map with live radar and alert locations. A bundled page fills a Stream Deck XL (8 × 4) with these. |
+| **Map Tile** | A US map with live radar and alert locations. One key shows the whole country; put several side by side and the map spreads across them. A bundled page fills a Stream Deck XL (8 × 4). |
 | **Alert Ticker** | For the touch strip of a Stream Deck +. Scrolls the active alerts along the strip: code, event, area, the sender's short message and age. Put it on neighbouring dials to join them into one ticker. Turn a dial to move it, press to pause, touch an alert to open it. |
 | **Test Alert** | Issues a simulated alert so you can see the count, flash and map working. Simulated alerts expire after two minutes and are marked as not real. |
 
@@ -45,6 +45,12 @@ A key showing a number means the plugin is working. `NO DATA` means the FEMA fee
 
 Installing the plugin adds a profile named **IPAWS Map XL**. Pick it from the profile list at the top of the Stream Deck app to turn all 32 keys into the map. To build your own layout instead, drag **Map Tile** onto every key of a page; each key draws its own piece.
 
+### Add a smaller map (any Stream Deck)
+
+Drag **Map Tile** onto one key for the whole country on that key, or onto a block of neighbouring keys to spread the map across them. Two keys side by side fit the country well. Press a tile to open the alerts shown on it.
+
+To zoom the map to your own area, click the tile and enter one or more states in **Zoom to**, such as `MI`. The map then fills the tile with those states, with their counties drawn in. Tick **Include National Weather Service alerts** to show those on it as well. Where several tiles sit together as one map, set this on the top-left tile. Radar covers the lower 48 states only.
+
 ### Add the ticker (Stream Deck + and + XL)
 
 Drag **Alert Ticker** onto a dial. Put it on neighbouring dials with the same settings to join them into one ticker across the strip.
@@ -67,7 +73,7 @@ To remove the plugin, open Stream Deck's preferences, go to **Plugins**, select 
 | --- | --- |
 | Windows 10 and 11 | Tested |
 | macOS 12 and later | Untested. It should work; please open an issue with what you find. |
-| Stream Deck + touch strip (Alert Ticker) | Untested on the device. It was built and checked in a browser preview only; please open an issue with what you find. |
+| Stream Deck + touch strip (Alert Ticker) | A user reports it displays and scrolls on a Stream Deck +. Touching an alert and the Stream Deck + XL are unconfirmed; please open an issue with what you find. |
 
 ## Where the data comes from
 
