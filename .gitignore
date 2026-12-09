@@ -11,3 +11,6 @@ com.alertdeck.ipaws.sdPlugin/bin/
 scripts/.*
 /map-zoom-preview*
 /test-colour-options*
+/ticker-note-before-after*
+/map-names-before-after*
+/map-city-names-before-after*

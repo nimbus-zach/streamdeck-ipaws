@@ -561,7 +561,117 @@
 			const layers = map.getStyle().layers;
 			let top = layers.length;
 			while (top > 0 && layers[top - 1].type === "symbol") top--;
-			const names = layers[top]?.id;
+			let names = layers[top]?.id;
+			// The style draws its names in dark grey on a near-black map, which cannot be read.
+			// Every name is redrawn light, with a dark edge so it also holds up over radar.
+			for (const layer of layers) {
+				if (layer.type !== "symbol" || !layer.layout || !layer.layout["text-field"]) continue;
+				const ink = layer.id.startsWith("water") ? "#8fb4dc" : layer.id.startsWith("place") ? "#e6edf3" : "#aab6c2";
+				map.setPaintProperty(layer.id, "text-color", ink);
+				map.setPaintProperty(layer.id, "text-halo-color", "rgba(8,12,18,0.9)");
+				map.setPaintProperty(layer.id, "text-halo-width", 1.4);
+			}
+			// The style sets nearly every place name at ten points. Cities and towns are set larger,
+			// in order of size, so the places an alert covers can be picked out at a glance.
+			const placeSizes = { place_city_large: 18, place_city: 15, place_town: 13, place_state: 13, place_village: 11.5, place_suburb: 11.5, place_other: 11 };
+			for (const [id, size] of Object.entries(placeSizes)) {
+				if (!map.getLayer(id)) continue;
+				map.setLayoutProperty(id, "text-size", size);
+				if (size >= 15) map.setLayoutProperty(id, "text-font", ["Noto Sans Bold"]);
+			}
+			// Route numbers go in highway shields, drawn here so they are sharp at any screen density:
+			// the red, white and blue Interstate shield, the white US highway shield, and a white
+			// oval for state routes. Each comes in a width for every length of number.
+			const SHIELD_SCALE = 3;
+			const shieldImage = (kind, length) => {
+				const w = (kind === "state" ? 16 : 18) + 6 * Math.max(length, 2);
+				const h = kind === "state" ? 20 : 26;
+				const canvas = document.createElement("canvas");
+				canvas.width = w * SHIELD_SCALE;
+				canvas.height = h * SHIELD_SCALE;
+				const c = canvas.getContext("2d");
+				c.scale(SHIELD_SCALE, SHIELD_SCALE);
+				c.lineJoin = "round";
+				// The outline shared by both shields: a crowned top, straight shoulders, and sides curving to a point.
+				const outline = (inset) => {
+					const [l, r, t, b, m] = [inset, w - inset, inset, h - inset, w / 2];
+					c.beginPath();
+					c.moveTo(l, t + 3);
+					c.quadraticCurveTo(l + (m - l) / 2, t + 1.5, m, t);
+					c.quadraticCurveTo(r - (r - m) / 2, t + 1.5, r, t + 3);
+					c.bezierCurveTo(r + 0.5, t + (b - t) * 0.6, r - (r - m) * 0.25, b - 4, m, b);
+					c.bezierCurveTo(l + (m - l) * 0.25, b - 4, l - 0.5, t + (b - t) * 0.6, l, t + 3);
+					c.closePath();
+				};
+				if (kind === "interstate") {
+					outline(0.5);
+					c.fillStyle = "#ffffff";
+					c.fill();
+					outline(2);
+					c.save();
+					c.clip();
+					c.fillStyle = "#0b3d91";
+					c.fillRect(0, 0, w, h);
+					c.fillStyle = "#b5202e";
+					c.fillRect(0, 0, w, 8.5);
+					c.fillStyle = "#ffffff";
+					c.fillRect(0, 8, w, 1.2);
+					c.restore();
+				} else if (kind === "us") {
+					outline(0.5);
+					c.fillStyle = "#111111";
+					c.fill();
+					outline(2);
+					c.fillStyle = "#ffffff";
+					c.fill();
+				} else {
+					c.beginPath();
+					c.ellipse(w / 2, h / 2, w / 2 - 1, h / 2 - 1, 0, 0, Math.PI * 2);
+					c.fillStyle = "#ffffff";
+					c.fill();
+					c.lineWidth = 1.5;
+					c.strokeStyle = "#111111";
+					c.stroke();
+				}
+				return c.getImageData(0, 0, canvas.width, canvas.height);
+			};
+			// Shields sit just under the place names, so where the two would collide the place name is kept.
+			const firstPlace = (layers.find((layer) => layer.id.startsWith("place")) || {}).id;
+			const shield = (kind, network, longest, minzoom, ink, drop) => {
+				for (let length = 1; length <= longest; length++) {
+					const name = `shield-${kind}-${length}`;
+					if (!map.hasImage(name)) map.addImage(name, shieldImage(kind, length), { pixelRatio: SHIELD_SCALE });
+				}
+				map.addLayer({
+					id: `shield-${kind}`,
+					type: "symbol",
+					source: "openmaptiles",
+					"source-layer": "transportation_name",
+					minzoom,
+					filter: ["all", ["<=", ["get", "ref_length"], longest], ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "network"], network]],
+					layout: {
+						"icon-image": ["concat", `shield-${kind}-`, ["to-string", ["get", "ref_length"]]],
+						"icon-rotation-alignment": "viewport",
+						"symbol-placement": ["step", ["zoom"], "point", 11, "line"],
+						"symbol-spacing": 280,
+						"text-field": ["to-string", ["get", "ref"]],
+						"text-font": ["Noto Sans Bold"],
+						"text-rotation-alignment": "viewport",
+						"text-size": 11,
+						"text-offset": [0, drop],
+					},
+					paint: { "text-color": ink },
+				}, firstPlace);
+			};
+			if (map.getSource("openmaptiles")) {
+				// The shields replace the style's plain route numbers on motorways.
+				if (map.getLayer("highway_name_motorway")) map.setLayoutProperty("highway_name_motorway", "visibility", "none");
+				shield("state", "us-state", 6, 9, "#111111", 0.05);
+				shield("us", "us-highway", 3, 8, "#111111", 0);
+				shield("interstate", "us-interstate", 3, 6, "#ffffff", 0.3);
+				// Radar and alert areas, added next, go under the shields as well as under the names.
+				names = "shield-state";
+			}
 			map.addSource("radar", {
 				type: "raster",
 				tileSize: 256,
