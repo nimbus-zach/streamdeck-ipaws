@@ -101,7 +101,17 @@ export interface AlertFilter {
 	/** Upper-case postal codes; empty means every state. */
 	states: string[];
 	includeNws: boolean;
+	/** Only alerts sent to phones as Wireless Emergency Alerts. */
+	weaOnly?: boolean;
+	/** Leave out routine tests and demonstrations. */
+	hideTests?: boolean;
 }
+
+/** The settings every key, dial and map tile offers for choosing alerts. */
+export type FilterSettings = { states?: string; includeNws?: boolean; weaOnly?: boolean; hideTests?: boolean };
+
+/** Ids of alerts made by the Test Alert key start with this. */
+export const SIMULATED_PREFIX = "SIMULATED-";
 
 const parser = new XMLParser({
 	ignoreAttributes: true,
@@ -279,8 +289,22 @@ export function isRealAlert(message: CapMessage): boolean {
 	return message.status === "Actual" && (message.msgType === "Alert" || message.msgType === "Update");
 }
 
+/** True when the alert went out to phones: it carries wireless alert text and the sender did not block that channel. */
+export function sentAsWea(message: Pick<CapMessage, "wea" | "blocked">): boolean {
+	return !!(message.wea.short || message.wea.long) && !message.blocked.includes("CMAS");
+}
+
+export function readFilter(settings: FilterSettings): AlertFilter {
+	return { states: parseStates(settings.states), includeNws: settings.includeNws === true, weaOnly: settings.weaOnly === true, hideTests: settings.hideTests === true };
+}
+
 export function matchesFilter(message: CapMessage, filter: AlertFilter): boolean {
 	if (message.isNws && !filter.includeNws) return false;
+	// The Test Alert key's alerts are there to be seen, whatever a key is set to leave out.
+	if (!message.id.startsWith(SIMULATED_PREFIX)) {
+		if (filter.weaOnly && !sentAsWea(message)) return false;
+		if (filter.hideTests && alertKind(message) === "test") return false;
+	}
 	if (filter.states.length === 0) return true;
 	return message.states.includes("US") || message.states.some((s) => filter.states.includes(s));
 }

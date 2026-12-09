@@ -6,7 +6,7 @@ import streamDeck, {
 	type WillAppearEvent,
 	type WillDisappearEvent,
 } from "@elgato/streamdeck";
-import { activeAlerts, alertKind, parseStates, stateLabel, type AlertFilter, type CapMessage } from "./cap.js";
+import { activeAlerts, alertKind, readFilter, stateLabel, type AlertFilter, type CapMessage, type FilterSettings } from "./cap.js";
 import { MapTile } from "./map-keys.js";
 import { TestKey } from "./test-key.js";
 import { TickerDial } from "./ticker-dial.js";
@@ -14,11 +14,7 @@ import type { MonitorUpdate } from "./monitor.js";
 import { countImage, flashImage, latestImage, scopeLabel } from "./render.js";
 import { logger, MAP_PROFILE, mapView, monitor, openDetails } from "./shared.js";
 
-type Settings = {
-	states?: string;
-	includeNws?: boolean;
-	flashSeconds?: string | number;
-};
+type Settings = FilterSettings & { flashSeconds?: string | number };
 
 const FLASH_FRAME_MS = 500;
 
@@ -35,7 +31,7 @@ interface Key {
 function readSettings(settings: Settings): Pick<Key, "filter" | "flashMs"> {
 	const seconds = Number(settings.flashSeconds);
 	return {
-		filter: { states: parseStates(settings.states), includeNws: settings.includeNws === true },
+		filter: readFilter(settings),
 		flashMs: (Number.isFinite(seconds) && seconds >= 0 ? Math.min(seconds, 600) : 30) * 1000,
 	};
 }

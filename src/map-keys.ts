@@ -6,7 +6,7 @@ import streamDeck, {
 	type WillDisappearEvent,
 } from "@elgato/streamdeck";
 
-import { activeAlerts, alertKind, parseStates, stateLabel, type CapMessage } from "./cap.js";
+import { activeAlerts, alertKind, parseStates, readFilter, stateLabel, type AlertFilter, type CapMessage, type FilterSettings } from "./cap.js";
 import { groupTiles, type Block } from "./map-blocks.js";
 import { MapCanvas, TILE, fetchRadar, pickFrames, radarTimes, zonesNeeded, type Placement } from "./map.js";
 import type { MonitorUpdate } from "./monitor.js";
@@ -24,11 +24,16 @@ const FLASH_MS = 30_000;
 /** A key action as the SDK hands it over when a tile appears. */
 type TileAction = Extract<WillAppearEvent<Settings>["action"], { setImage: unknown }>;
 
-type Settings = {
-	/** States to zoom the map to; empty shows the whole country. */
-	states?: string;
-	includeNws?: boolean;
-};
+/** `states` here is the states to zoom the map to; empty shows the whole country. */
+type Settings = FilterSettings;
+
+/** What a tile's settings ask for: where to zoom, and which alerts to show. */
+function readTile(settings: Settings): Pick<Tile, "zoom" | "filter" | "choice"> {
+	// The map shows every alert in view, whatever states it is zoomed to.
+	const filter = { ...readFilter(settings), states: [] };
+	const asked = filter.includeNws || filter.weaOnly || filter.hideTests;
+	return { zoom: parseStates(settings.states), filter, choice: asked ? JSON.stringify(filter) : "" };
+}
 
 interface Tile {
 	action: TileAction;
@@ -38,7 +43,8 @@ interface Tile {
 	/** How many keys the tile's device has, to tell a whole page of tiles from a few. */
 	deviceKeys: number;
 	zoom: string[];
-	includeNws: boolean;
+	filter: AlertFilter;
+	choice: string;
 	/** The image last sent to the key, so unchanged keys are not redrawn every frame. */
 	shown: string;
 }
@@ -89,8 +95,7 @@ export class MapTile extends SingletonAction<Settings> {
 			column: ev.action.coordinates.column,
 			row: ev.action.coordinates.row,
 			deviceKeys: columns * rows,
-			zoom: parseStates(ev.payload.settings.states),
-			includeNws: ev.payload.settings.includeNws === true,
+			...readTile(ev.payload.settings),
 			shown: "",
 		});
 		this.scheduleLayout();
@@ -103,8 +108,7 @@ export class MapTile extends SingletonAction<Settings> {
 	override onDidReceiveSettings(ev: DidReceiveSettingsEvent<Settings>): void {
 		const tile = this.tiles.get(ev.action.id);
 		if (!tile) return;
-		tile.zoom = parseStates(ev.payload.settings.states);
-		tile.includeNws = ev.payload.settings.includeNws === true;
+		Object.assign(tile, readTile(ev.payload.settings));
 		this.scheduleLayout();
 	}
 
@@ -167,8 +171,8 @@ export class MapTile extends SingletonAction<Settings> {
 	}
 
 	/** The alerts a map shows: its own keys' choice, or that of the key that opened the map page. */
-	private filterOf(view: View) {
-		return view.block.includeNws === null ? mapView.filter : { states: [], includeNws: view.block.includeNws };
+	private filterOf(view: View): AlertFilter {
+		return view.block.chosen?.filter ?? mapView.filter;
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {

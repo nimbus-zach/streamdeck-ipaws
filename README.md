@@ -36,7 +36,7 @@ You need the Stream Deck app, version 6.6 or later, on Windows 10 or later or ma
 
 Drag an action from the **IPAWS Alerts** category onto an empty key. Click the key to see its settings below the deck.
 
-- **Active Alert Count** and **Latest Alert**: leave **States** empty for the whole country, or enter two-letter codes separated by commas, such as `OK, TX`. Tick **Include National Weather Service alerts** to count those as well; they are left out unless you do. **Flash for** sets how long a key flashes when a new alert is issued (30 seconds unless you change it; 0 turns flashing off).
+- **Active Alert Count** and **Latest Alert**: leave **States** empty for the whole country, or enter two-letter codes separated by commas, such as `OK, TX`. Tick **Include National Weather Service alerts** to count those as well; they are left out unless you do. Tick **Only Wireless Emergency Alerts** to leave out alerts that were not sent to phones, and **Hide tests and demonstrations** to leave out routine tests such as the Required Weekly Test. The ticker and the map tiles have the same two options. **Flash for** sets how long a key flashes when a new alert is issued (30 seconds unless you change it; 0 turns flashing off).
 - **Test Alert**: press it to issue a simulated alert and watch the other keys react. Nothing is sent anywhere; the alert exists only on your deck and expires after two minutes.
 
 A key showing a number means the plugin is working. `NO DATA` means the FEMA feed could not be reached for two minutes; the key recovers by itself.

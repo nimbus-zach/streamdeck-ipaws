@@ -10,7 +10,8 @@ export interface BlockTile {
 	row: number;
 	/** States the key asks the map to zoom to; empty for none. */
 	zoom: string[];
-	includeNws: boolean;
+	/** Which alerts the key asks for, as text; empty when it asks for nothing in particular. */
+	choice: string;
 }
 
 /** One map: the keys that draw it and the area of the device it covers. */
@@ -24,12 +25,12 @@ export interface Block<T extends BlockTile> {
 	columns: number;
 	rows: number;
 	zoom: string[];
-	/** Null when no key in the block has settings of its own. */
-	includeNws: boolean | null;
+	/** The key whose settings the block uses; null when no key in it has any. */
+	chosen: T | null;
 }
 
 /** A key's own settings as text, or "" when it has none. */
-const settingsOf = (tile: BlockTile) => (tile.zoom.length > 0 || tile.includeNws ? `${tile.zoom.join(",")}|${tile.includeNws}` : "");
+const settingsOf = (tile: BlockTile) => (tile.zoom.length > 0 || tile.choice ? `${tile.zoom.join(",")}|${tile.choice}` : "");
 
 /** Splits keys into sets of keys that touch side to side or top to bottom. */
 function touching<T extends BlockTile>(tiles: T[]): T[][] {
@@ -71,7 +72,7 @@ export function groupTiles<T extends BlockTile>(tiles: T[]): Block<T>[] {
 				columns: Math.max(...part.map((t) => t.column)) - column + 1,
 				rows: Math.max(...part.map((t) => t.row)) - row + 1,
 				zoom: chosen?.zoom ?? [],
-				includeNws: chosen ? chosen.includeNws : null,
+				chosen: chosen ?? null,
 			});
 		}
 	}

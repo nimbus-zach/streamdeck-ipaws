@@ -10,3 +10,4 @@ com.alertdeck.ipaws.sdPlugin/bin/
 /ticker-preview*
 scripts/.*
 /map-zoom-preview*
+/test-colour-options*

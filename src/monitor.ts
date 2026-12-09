@@ -19,7 +19,8 @@ const RETAIN_MS = 30 * 24 * 3600_000;
 const FLASH_WINDOW_MS = 30 * 60_000;
 
 /** Identifier prefix of alerts made by the Test Alert key. They are never written to the log. */
-export const SIMULATED_PREFIX = "SIMULATED-";
+export { SIMULATED_PREFIX } from "./cap.js";
+import { SIMULATED_PREFIX } from "./cap.js";
 
 export interface MonitorUpdate {
 	/** Recently issued alerts first seen in this poll. */

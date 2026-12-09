@@ -108,3 +108,29 @@ test("state setting parsing", () => {
 	expect(parseStates(" ok, tx;Oklahoma ")).toEqual(["OK", "TX"]);
 	expect(parseStates(undefined)).toEqual([]);
 });
+
+test("a key can be set to wireless alerts only, and to leave out tests", async () => {
+	const { CAP_DEFAULTS, matchesFilter, readFilter } = await import("../src/cap.js");
+	const make = (fields: object) => ({ ...CAP_DEFAULTS, id: "x", states: ["OK"], isNws: false, eventCode: "CEM", ...fields }) as any;
+	const wea = make({ wea: { short: "Take shelter now", long: "", shortEs: "", longEs: "" }, weaHandling: "Imminent Threat" });
+	const easOnly = make({});
+	const blocked = make({ wea: { short: "Take shelter now", long: "", shortEs: "", longEs: "" }, blocked: ["CMAS"] });
+	const weeklyTest = make({ eventCode: "RWT" });
+	const weaTest = make({ wea: { short: "This is a test", long: "", shortEs: "", longEs: "" }, weaHandling: "WEA Test" });
+	const simulated = make({ id: "SIMULATED-1", eventCode: "RWT" });
+
+	const everything = readFilter({});
+	expect([wea, easOnly, blocked, weeklyTest, weaTest].every((m) => matchesFilter(m, everything))).toBe(true);
+
+	// Wireless only: the alert needs wireless text and must not have had that channel blocked.
+	const weaOnly = readFilter({ weaOnly: true });
+	expect([wea, easOnly, blocked, weeklyTest, weaTest].map((m) => matchesFilter(m, weaOnly))).toEqual([true, false, false, false, true]);
+
+	const noTests = readFilter({ hideTests: true });
+	expect([wea, easOnly, blocked, weeklyTest, weaTest].map((m) => matchesFilter(m, noTests))).toEqual([true, true, true, false, false]);
+
+	// Both together, and the Test Alert key's alerts always get through.
+	const both = readFilter({ weaOnly: true, hideTests: true, states: "ok" });
+	expect([wea, weaTest, simulated].map((m) => matchesFilter(m, both))).toEqual([true, false, true]);
+	expect(both.states).toEqual(["OK"]);
+});

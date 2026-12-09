@@ -9,17 +9,13 @@ import {
 	type WillDisappearEvent,
 } from "@elgato/streamdeck";
 
-import { activeAlerts, parseStates, type AlertFilter } from "./cap.js";
+import { activeAlerts, readFilter, type AlertFilter, type FilterSettings } from "./cap.js";
 import type { MonitorUpdate } from "./monitor.js";
 import { scopeLabel } from "./render.js";
 import { logger, monitor, openDetails } from "./shared.js";
 import { SEGMENT, TickerBand } from "./ticker.js";
 
-type Settings = {
-	states?: string;
-	includeNws?: boolean;
-	speed?: string;
-};
+type Settings = FilterSettings & { speed?: string };
 
 /** How often the strip is redrawn while the ticker is moving. */
 const FRAME_MS = 100;
@@ -54,9 +50,9 @@ interface Strip {
 }
 
 function readSettings(deviceId: string, settings: Settings): Pick<Dial, "filter" | "speed" | "stripKey"> {
-	const filter = { states: parseStates(settings.states), includeNws: settings.includeNws === true };
+	const filter = readFilter(settings);
 	const speed = SPEEDS[settings.speed ?? ""] ?? SPEEDS.normal!;
-	return { filter, speed, stripKey: [deviceId, filter.states.join(","), filter.includeNws, speed].join("|") };
+	return { filter, speed, stripKey: [deviceId, JSON.stringify(filter), speed].join("|") };
 }
 
 /**
