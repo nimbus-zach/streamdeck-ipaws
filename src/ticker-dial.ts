@@ -13,6 +13,7 @@ import { activeAlerts, readFilter, type AlertFilter, type FilterSettings } from 
 import type { MonitorUpdate } from "./monitor.js";
 import { scopeLabel } from "./render.js";
 import { logger, monitor, openDetails } from "./shared.js";
+import { groupDials, type DialGroup } from "./ticker-groups.js";
 import { SEGMENT, TickerBand } from "./ticker.js";
 
 type Settings = FilterSettings & { speed?: string };
@@ -30,8 +31,10 @@ interface Dial {
 	column: number;
 	filter: AlertFilter;
 	speed: number;
-	/** Dials on one device with the same settings share this, and so share one ticker. */
-	stripKey: string;
+	/** True when the dial's settings differ from a new dial's. */
+	custom: boolean;
+	/** The dial's settings as text, to notice when the ticker's settings change. */
+	settings: string;
 	/** The image last sent, so a segment that has not changed is not sent again. */
 	shown: string;
 }
@@ -47,17 +50,21 @@ interface Strip {
 	width: number;
 	/** An alert that has just been issued, to bring onto the strip at the next redraw. */
 	bringIn: string | null;
+	/** The settings the band was last built with. */
+	settings: string;
 }
 
-function readSettings(deviceId: string, settings: Settings): Pick<Dial, "filter" | "speed" | "stripKey"> {
+function readSettings(settings: Settings): Pick<Dial, "filter" | "speed" | "custom" | "settings"> {
 	const filter = readFilter(settings);
 	const speed = SPEEDS[settings.speed ?? ""] ?? SPEEDS.normal!;
-	return { filter, speed, stripKey: [deviceId, JSON.stringify(filter), speed].join("|") };
+	const text = JSON.stringify([filter, speed]);
+	return { filter, speed, settings: text, custom: text !== JSON.stringify([readFilter({}), SPEEDS.normal]) };
 }
 
 /**
  * A scrolling line of the active alerts on the touch strip of a Stream Deck +. Put the same action
  * on neighbouring dials and they join into one ticker; each dial draws the part passing its segment.
+ * Neighbouring dials are always one ticker, using the settings of the leftmost dial that has any.
  * Turning a dial moves the ticker, pressing one pauses it, and touching an alert opens it.
  */
 export class TickerDial extends SingletonAction<Settings> {
@@ -77,7 +84,7 @@ export class TickerDial extends SingletonAction<Settings> {
 			action: ev.action,
 			deviceId,
 			column: ev.action.coordinates.column,
-			...readSettings(deviceId, ev.payload.settings),
+			...readSettings(ev.payload.settings),
 			shown: "",
 		});
 		this.unsubscribe ??= monitor.subscribe((update) => this.onUpdate(update));
@@ -99,7 +106,7 @@ export class TickerDial extends SingletonAction<Settings> {
 
 	override onDidReceiveSettings(ev: DidReceiveSettingsEvent<Settings>): void {
 		const dial = this.dials.get(ev.action.id);
-		if (dial) Object.assign(dial, readSettings(dial.deviceId, ev.payload.settings));
+		if (dial) Object.assign(dial, readSettings(ev.payload.settings));
 	}
 
 	override onDialRotate(ev: DialRotateEvent<Settings>): void {
@@ -120,12 +127,12 @@ export class TickerDial extends SingletonAction<Settings> {
 	override async onTouchTap(ev: TouchTapEvent<Settings>): Promise<void> {
 		const found = this.stripOf(ev.action.id);
 		if (!found) return;
-		const { dial, strip, first } = found;
-		const active = activeAlerts(monitor.messages.values(), new Date(), dial.filter);
+		const { dial, strip, first, lead } = found;
+		const active = activeAlerts(monitor.messages.values(), new Date(), lead.filter);
 		const id = strip.band?.alertAt(strip.offset + (dial.column - first) * SEGMENT + ev.payload.tapPos[0]);
 		const touched = active.filter((a) => a.id === id);
 		try {
-			await openDetails(touched.length > 0 ? touched : active, scopeLabel(dial.filter.states));
+			await openDetails(touched.length > 0 ? touched : active, scopeLabel(lead.filter.states));
 		} catch (error) {
 			logger.error(`Could not write details page: ${error}`);
 			await ev.action.showAlert();
@@ -133,20 +140,24 @@ export class TickerDial extends SingletonAction<Settings> {
 	}
 
 	/** The ticker a dial belongs to, and the column of that ticker's leftmost dial. */
-	private stripOf(actionId: string): { dial: Dial; strip: Strip; first: number } | null {
+	private stripOf(actionId: string): { dial: Dial; strip: Strip; first: number; lead: Dial } | null {
 		const dial = this.dials.get(actionId);
-		const strip = dial && this.strips.get(dial.stripKey);
-		if (!dial || !strip) return null;
-		const columns = [...this.dials.values()].filter((d) => d.stripKey === dial.stripKey).map((d) => d.column);
-		return { dial, strip, first: Math.min(...columns) };
+		const group = dial && this.groups().find((g) => g.dials.includes(dial));
+		const strip = group && this.strips.get(group.key);
+		if (!dial || !group || !strip) return null;
+		return { dial, strip, first: group.dials[0]!.column, lead: group.lead };
+	}
+
+	private groups(): DialGroup<Dial>[] {
+		return groupDials([...this.dials.values()]);
 	}
 
 	private onUpdate(update: MonitorUpdate): void {
 		for (const strip of this.strips.values()) strip.dirty = true;
-		for (const dial of this.dials.values()) {
+		for (const group of this.groups()) {
 			// The newest of the new alerts this ticker shows is brought straight onto the strip.
-			const fresh = activeAlerts(update.newAlerts, new Date(), dial.filter)[0];
-			const strip = this.strips.get(dial.stripKey);
+			const fresh = activeAlerts(update.newAlerts, new Date(), group.lead.filter)[0];
+			const strip = this.strips.get(group.key);
 			if (fresh && strip) strip.bringIn = fresh.id;
 		}
 	}
@@ -197,23 +208,22 @@ export class TickerDial extends SingletonAction<Settings> {
 			for (const strip of this.strips.values()) strip.dirty = true;
 		}
 
-		const groups = new Map<string, Dial[]>();
-		for (const dial of this.dials.values()) groups.set(dial.stripKey, [...(groups.get(dial.stripKey) ?? []), dial]);
-		for (const key of this.strips.keys()) if (!groups.has(key)) this.strips.delete(key);
+		const groups = this.groups();
+		for (const key of this.strips.keys()) if (!groups.some((g) => g.key === key)) this.strips.delete(key);
 
-		for (const [key, dials] of groups) {
-			const columns = dials.map((d) => d.column);
-			const first = Math.min(...columns);
-			const width = (Math.max(...columns) - first + 1) * SEGMENT;
+		for (const { key, dials, lead } of groups) {
+			const first = dials[0]!.column;
+			const width = (dials.at(-1)!.column - first + 1) * SEGMENT;
 			let strip = this.strips.get(key);
-			if (!strip) this.strips.set(key, (strip = { band: null, offset: 0, paused: false, dirty: true, width, bringIn: null }));
-			if (strip.width !== width) {
+			if (!strip) this.strips.set(key, (strip = { band: null, offset: 0, paused: false, dirty: true, width, bringIn: null, settings: lead.settings }));
+			if (strip.width !== width || strip.settings !== lead.settings) {
 				strip.width = width;
+				strip.settings = lead.settings;
 				strip.dirty = true;
 			}
-			if (strip.dirty || !strip.band) this.build(strip, dials[0]!);
+			if (strip.dirty || !strip.band) this.build(strip, lead);
 			const band = strip.band!;
-			if (band.scrolls && !strip.paused) strip.offset += (dials[0]!.speed * elapsed) / 1000;
+			if (band.scrolls && !strip.paused) strip.offset += (lead.speed * elapsed) / 1000;
 
 			for (const dial of dials) {
 				const along = (dial.column - first) * SEGMENT;

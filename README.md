@@ -53,7 +53,7 @@ To zoom the map to your own area, click the tile and enter one or more states in
 
 ### Add the ticker (Stream Deck + and + XL)
 
-Drag **Alert Ticker** onto a dial. Put it on neighbouring dials with the same settings to join them into one ticker across the strip.
+Drag **Alert Ticker** onto a dial. Put it on neighbouring dials to join them into one ticker across the strip. Set its options on any one of the dials; if several are set, the leftmost is used.
 
 ### Update or remove
 
